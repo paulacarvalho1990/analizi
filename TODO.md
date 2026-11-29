@@ -16,7 +16,7 @@ Cards no [GitHub Project ANALIZI](https://github.com/users/paulacarvalho1990/pro
 - [ ] #90 Tempo de carregamento da página não aparece para alguns sites
 - [ ] #89 Ajustes de Dados do Site e Configurações: #91 Remover painel "Como a IZI vai usar isso" · #92 Remover exemplo de relatório em E-mails e alertas · #93 Abas de Configurações como sub-páginas na URL
 - [ ] #101 Correções e pendências diversas
-- [ ] #100 Trazer TODO.md para a develop e marcar a Fase 0 como concluída
+- [x] #100 Trazer TODO.md para a develop e marcar a Fase 0 como concluída
 - [ ] #16 Refatorar App.tsx e worker.ts em módulos + atualizar MVP-ROADMAP (só mover código, sem mudar comportamento)
 
 ## Fase 2 — Migração Supabase → D1 (#24)
