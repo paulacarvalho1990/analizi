@@ -3029,65 +3029,49 @@ function SiteTab({ onToast }: { onToast: (t: string) => void }) {
     { id: 'products', label: 'Produtos', hint: 'Loja virtual ou catálogo' },
     { id: 'health', label: 'Saúde', hint: 'Clínicas e consultórios' }
   ]
-  const previewArea = form.subsegment && form.subsegment !== 'Outros' ? form.subsegment : (form.detail || 'seu segmento')
 
   return (
     <>
       <div className="z-pane-h"><h2>Dados do site</h2><p>Essas informações aparecem nos relatórios e deixam os insights mais específicos para o seu negócio.</p></div>
-      <div className="z-two">
-        <div className="z-grow">
-          <div className="z-card">
-            <div className="z-card-h"><div><h3>Identificação</h3><p className="z-sub">Como o site aparece no menu, nos relatórios e nos e-mails.</p></div></div>
-            <div className="z-fields">
-              <div className="z-fld"><label htmlFor="z-f-name">Nome do site</label><input id="z-f-name" value={form.name} onChange={(e) => update({ name: e.target.value })} placeholder="Ex.: Minha Loja" /></div>
-              <div className="z-fld"><label htmlFor="z-f-url">Endereço do site</label><div className="z-pref"><span>https://</span><input id="z-f-url" value={form.domain} onChange={(e) => update({ domain: e.target.value })} placeholder="meusite.com.br" /></div></div>
-            </div>
+      <div className="z-stack">
+        <div className="z-card">
+          <div className="z-card-h"><div><h3>Identificação</h3><p className="z-sub">Como o site aparece no menu, nos relatórios e nos e-mails.</p></div></div>
+          <div className="z-fields">
+            <div className="z-fld"><label htmlFor="z-f-name">Nome do site</label><input id="z-f-name" value={form.name} onChange={(e) => update({ name: e.target.value })} placeholder="Ex.: Minha Loja" /></div>
+            <div className="z-fld"><label htmlFor="z-f-url">Endereço do site</label><div className="z-pref"><span>https://</span><input id="z-f-url" value={form.domain} onChange={(e) => update({ domain: e.target.value })} placeholder="meusite.com.br" /></div></div>
           </div>
-          <div className="z-card">
-            <div className="z-card-h"><div><h3>Seu negócio</h3><p className="z-sub">Usamos isso para comparar seus números com o que é comum no seu segmento.</p></div></div>
-            <div className="z-fld" style={{ marginBottom: 18 }}>
-              <span className="z-lbl" id="z-seg-l">O que o seu site oferece?</span>
-              <div className="z-opts narrow" role="radiogroup" aria-labelledby="z-seg-l">
-                {segments.map((s) => (
-                  <button key={s.id} type="button" role="radio" aria-checked={form.segment === s.id} className={`z-opt ${form.segment === s.id ? 'on' : ''}`} onClick={() => update({ segment: s.id, subsegment: '', detail: '' })}>
-                    <span><b>{s.label}</b><small>{s.hint}</small></span><span className="z-radio" />
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="z-fields">
-              <div className="z-fld"><label htmlFor="z-f-area">Área de atuação</label>
-                <select id="z-f-area" value={form.subsegment} onChange={(e) => update({ subsegment: e.target.value })}>
-                  <option value="" disabled>Escolha uma opção</option>
-                  {SEGMENT_OPTIONS[form.segment].map((o) => <option key={o} value={o}>{o}</option>)}
-                </select>
-              </div>
-              <div className="z-fld"><span className="z-lbl">Fuso horário</span><div className="z-readonly">Horário de Brasília (São Paulo)</div></div>
-              <div className="z-fld full"><label htmlFor="z-f-desc">Descreva seu negócio em uma frase <span className="z-opt-t">{form.subsegment === 'Outros' ? '(obrigatório)' : '(opcional)'}</span></label><textarea id="z-f-desc" value={form.detail} onChange={(e) => update({ detail: e.target.value })} placeholder="Ex.: Clínica odontológica especializada em implantes" /><span className="z-hint">Quanto mais específico, melhores as recomendações dos insights.</span></div>
-            </div>
-          </div>
-          <div className="z-card">
-            <div className="z-card-h"><div><h3>O que o seu site gera</h3><p className="z-sub">Define quais resultados aparecem na página Resultados. Todos os dados continuam sendo coletados, então você pode mudar quando quiser.</p></div></div>
-            <div className="z-opts narrow" role="radiogroup" aria-label="O que o seu site gera">
-              {SITE_TYPE_OPTIONS.map(([id, info]) => (
-                <button key={id} type="button" role="radio" aria-checked={form.siteType === id} className={`z-opt ${form.siteType === id ? 'on' : ''}`} onClick={() => update({ siteType: id })}>
-                  <span><b>{info.label}</b><small>{info.hint}</small></span><span className="z-radio" />
+        </div>
+        <div className="z-card">
+          <div className="z-card-h"><div><h3>Seu negócio</h3><p className="z-sub">Usamos isso para comparar seus números com o que é comum no seu segmento.</p></div></div>
+          <div className="z-fld" style={{ marginBottom: 18 }}>
+            <span className="z-lbl" id="z-seg-l">O que o seu site oferece?</span>
+            <div className="z-opts narrow" role="radiogroup" aria-labelledby="z-seg-l">
+              {segments.map((s) => (
+                <button key={s.id} type="button" role="radio" aria-checked={form.segment === s.id} className={`z-opt ${form.segment === s.id ? 'on' : ''}`} onClick={() => update({ segment: s.id, subsegment: '', detail: '' })}>
+                  <span><b>{s.label}</b><small>{s.hint}</small></span><span className="z-radio" />
                 </button>
               ))}
             </div>
           </div>
-        </div>
-        <div className="z-side">
-          <div className="z-card">
-            <h3>Como a IZI vai usar isso</h3>
-            <p className="z-sub" style={{ marginBottom: 14 }}>Prévia com os dados do formulário.</p>
-            <div className="z-prev">
-              <div className="z-prev-ws"><span className="z-ws-av">{(form.name || 'S').slice(0, 2).toUpperCase()}</span><span><b>{form.name || 'Nome do site'}</b><small>{form.domain || 'meusite.com.br'}</small></span></div>
-              <div className="z-prev-c">
-                <span className="z-pill blue">Comparado com: {previewArea}</span>
-                <p>“Sua taxa de contato está acima da média de sites de {previewArea}.”</p>
-              </div>
+          <div className="z-fields">
+            <div className="z-fld"><label htmlFor="z-f-area">Área de atuação</label>
+              <select id="z-f-area" value={form.subsegment} onChange={(e) => update({ subsegment: e.target.value })}>
+                <option value="" disabled>Escolha uma opção</option>
+                {SEGMENT_OPTIONS[form.segment].map((o) => <option key={o} value={o}>{o}</option>)}
+              </select>
             </div>
+            <div className="z-fld"><span className="z-lbl">Fuso horário</span><div className="z-readonly">Horário de Brasília (São Paulo)</div></div>
+            <div className="z-fld full"><label htmlFor="z-f-desc">Descreva seu negócio em uma frase <span className="z-opt-t">{form.subsegment === 'Outros' ? '(obrigatório)' : '(opcional)'}</span></label><textarea id="z-f-desc" value={form.detail} onChange={(e) => update({ detail: e.target.value })} placeholder="Ex.: Clínica odontológica especializada em implantes" /><span className="z-hint">Quanto mais específico, melhores as recomendações dos insights.</span></div>
+          </div>
+        </div>
+        <div className="z-card">
+          <div className="z-card-h"><div><h3>O que o seu site gera</h3><p className="z-sub">Define quais resultados aparecem na página Resultados. Todos os dados continuam sendo coletados, então você pode mudar quando quiser.</p></div></div>
+          <div className="z-opts narrow" role="radiogroup" aria-label="O que o seu site gera">
+            {SITE_TYPE_OPTIONS.map(([id, info]) => (
+              <button key={id} type="button" role="radio" aria-checked={form.siteType === id} className={`z-opt ${form.siteType === id ? 'on' : ''}`} onClick={() => update({ siteType: id })}>
+                <span><b>{info.label}</b><small>{info.hint}</small></span><span className="z-radio" />
+              </button>
+            ))}
           </div>
         </div>
       </div>
