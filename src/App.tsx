@@ -3399,7 +3399,7 @@ function AlertsTab({ onToast }: { onToast: (t: string) => void }) {
     onToast('Preferências salvas')
   }
   const rows: Array<{ k: 'weekly' | 'stopped' | 'drop'; title: string; text: string; icon: React.ComponentType<{ size?: number }> }> = [
-    { k: 'weekly', title: 'Resumo semanal', text: 'Toda segunda às 8h: visitas, contatos e os insights da semana. Veja o exemplo ao lado.', icon: Mail },
+    { k: 'weekly', title: 'Resumo semanal', text: 'Toda segunda às 8h: visitas, contatos e os insights da semana.', icon: Mail },
     { k: 'stopped', title: 'Aviso se o rastreador parar', text: 'Se o site ficar 24 horas sem enviar dados, avisamos para você conferir a instalação.', icon: Activity },
     { k: 'drop', title: 'Aviso de queda nas visitas', text: 'Quando as visitas de um dia ficarem 30% abaixo da média das últimas 4 semanas.', icon: TrendingDown }
   ]
@@ -3408,30 +3408,18 @@ function AlertsTab({ onToast }: { onToast: (t: string) => void }) {
     <>
       <div className="z-pane-h"><h2>E-mails e alertas</h2><p>O que o Analizi envia para você sem precisar abrir o painel.</p></div>
       <div className="z-note"><Info size={16} /><span>Os envios por e-mail estão chegando em breve. Suas escolhas ficam salvas e passam a valer assim que forem liberados.</span></div>
-      <div className="z-two">
-        <div className="z-grow">
-          <div className="z-card">
-            {rows.map(({ k, title, text, icon: Icon }) => (
-              <div className="z-sw-row" key={k}>
-                <span className="z-swi"><Icon size={18} /></span>
-                <div className="z-swt"><b id={`z-sw-${k}`}>{title}</b><small>{text}</small></div>
-                <button type="button" role="switch" aria-checked={prefs[k]} aria-labelledby={`z-sw-${k}`} className={`z-sw ${prefs[k] ? 'on' : ''}`} onClick={() => setPrefs({ ...prefs, [k]: !prefs[k] })} />
-              </div>
-            ))}
-          </div>
-          <div className="z-card">
-            <div className="z-fld"><label htmlFor="z-f-mail">Enviar para</label><input id="z-f-mail" value={prefs.mailTo} onChange={(e) => setPrefs({ ...prefs, mailTo: e.target.value })} placeholder="nome@empresa.com.br" /><span className="z-hint">Para mais de um e-mail, separe com vírgula.</span></div>
-          </div>
-        </div>
-        <div className="z-side">
-          <div className="z-mail" aria-label="Exemplo do resumo semanal">
-            <div className="z-mail-h"><span className="z-ws-av sm">AZ</span><div><b>Resumo semanal · {currentSite?.name || 'Seu site'}</b>Exemplo · toda segunda às 8h</div></div>
-            <div className="z-mail-b">
-              <div className="z-mail-top"><b>Sua semana em 30 segundos</b><div>Visitas, contatos e o que fazer a seguir</div></div>
-              <div className="z-mail-k"><div><small>Visitas</small><b>—</b></div><div><small>Contatos</small><b>—</b></div><div><small>Taxa</small><b>—</b></div></div>
-              <div className="z-mail-l"><b>Pontos de atenção da semana</b><span>· Os insights da IZI aparecem aqui</span><span className="z-mail-cta">Ver todos os insights</span></div>
+      <div className="z-stack">
+        <div className="z-card">
+          {rows.map(({ k, title, text, icon: Icon }) => (
+            <div className="z-sw-row" key={k}>
+              <span className="z-swi"><Icon size={18} /></span>
+              <div className="z-swt"><b id={`z-sw-${k}`}>{title}</b><small>{text}</small></div>
+              <button type="button" role="switch" aria-checked={prefs[k]} aria-labelledby={`z-sw-${k}`} className={`z-sw ${prefs[k] ? 'on' : ''}`} onClick={() => setPrefs({ ...prefs, [k]: !prefs[k] })} />
             </div>
-          </div>
+          ))}
+        </div>
+        <div className="z-card">
+          <div className="z-fld"><label htmlFor="z-f-mail">Enviar para</label><input id="z-f-mail" value={prefs.mailTo} onChange={(e) => setPrefs({ ...prefs, mailTo: e.target.value })} placeholder="nome@empresa.com.br" /><span className="z-hint">Para mais de um e-mail, separe com vírgula.</span></div>
         </div>
       </div>
       {dirty && (
