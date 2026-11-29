@@ -162,19 +162,13 @@
     let campaignContent = utmContent || ''
     let campaignTerm = utmTerm || ''
 
-    // Auto-classificação inteligente de Tráfego Pago caso não haja UTM explícita
+    // Auto-classificação de Tráfego Pago caso não haja UTM explícita.
+    // fbclid e ttclid não entram aqui: Facebook/Instagram e TikTok os acrescentam a qualquer link
+    // clicado no app (post orgânico, perfil, mensagem), então sozinhos não indicam anúncio.
     if (gclid && !source) {
       source = 'Google Ads'
       medium = medium || 'cpc'
       campaign = campaign || '(google-ads)'
-    } else if (fbclid && !source) {
-      source = 'Meta Ads'
-      medium = medium || 'paid-social'
-      campaign = campaign || '(meta-ads)'
-    } else if (ttclid && !source) {
-      source = 'TikTok Ads'
-      medium = medium || 'paid-social'
-      campaign = campaign || '(tiktok-ads)'
     } else if (msclkid && !source) {
       source = 'Bing Ads'
       medium = medium || 'cpc'
@@ -204,6 +198,15 @@
         source = known.source
         medium = medium || known.medium
       }
+    }
+
+    // Sem UTM e sem referrer (comum no navegador interno dos apps), o clid ainda indica a rede social de origem
+    if (!source && fbclid) {
+      source = 'Facebook'
+      medium = medium || 'social'
+    } else if (!source && ttclid) {
+      source = 'TikTok'
+      medium = medium || 'social'
     }
 
     if (!source) {

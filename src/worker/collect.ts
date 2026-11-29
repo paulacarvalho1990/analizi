@@ -151,6 +151,16 @@ export async function collect(request: Request, env: Env) {
     const rawTerm = compactText(event.campaignTerm, 240) || null
     const refHost = compactText(event.referrerHost, 253) || null
 
+    // Trackers antigos (em cache) marcavam fbclid/ttclid sem UTM como anúncio. Essa combinação exata
+    // é a que o tracker gerava sozinho, então vira tráfego social sem campanha.
+    const autoPaid = rawMedium === 'paid-social' && ((rawSource === 'Meta Ads' && rawCampaign === '(meta-ads)') || (rawSource === 'TikTok Ads' && rawCampaign === '(tiktok-ads)'))
+    if (autoPaid) {
+      // Prefere a rede do referrer (ex.: link do Instagram também traz fbclid)
+      rawSource = normalizeTrafficSource(null, refHost)?.source || (rawSource === 'TikTok Ads' ? 'TikTok' : 'Facebook')
+      rawMedium = 'social'
+      rawCampaign = ''
+    }
+
     if (isAuthSource(rawSource)) {
       rawSource = 'Direto'
       rawMedium = rawMedium === 'referência' ? 'direto' : rawMedium
