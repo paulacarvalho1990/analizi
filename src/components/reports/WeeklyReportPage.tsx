@@ -46,6 +46,7 @@ function GoalPicker({ initial, onSave, onCancel, saving, first }: { initial?: Re
 export function WeeklyReportPage() {
   const { currentSite } = useBusiness()
   const [canManage, setCanManage] = useState(false)
+  const [loadError, setLoadError] = useState(false)
   const [settings, setSettings] = useState<Settings | null | undefined>(undefined)
   const [report, setReport] = useState<Generated | null>(null)
   const [error, setError] = useState('')
@@ -60,11 +61,13 @@ export function WeeklyReportPage() {
       const { data: { user } } = await supabase!.auth.getUser()
       if (!alive || !user) return
       // O objetivo é do site; só proprietário e administrador escolhem ou mudam.
-      const [{ data: site }, { data: member }] = await Promise.all([
+      const [{ data: site, error: siteError }, { data: member, error: memberError }] = await Promise.all([
         supabase!.from('sites').select('report_kind, next_report_kind').eq('id', currentSite.id).maybeSingle(),
         supabase!.from('business_members').select('role').eq('business_id', currentSite.business_id).eq('user_id', user.id).maybeSingle()
       ])
       if (!alive) return
+      if (siteError || memberError) { setLoadError(true); return }
+      setLoadError(false)
       const manager = member?.role === 'owner' || member?.role === 'admin'
       const current = (site as { report_kind: ReportKind | null, next_report_kind: ReportKind | null } | null)
       setCanManage(manager)
@@ -108,6 +111,7 @@ export function WeeklyReportPage() {
   }
 
   if (!currentSite) return <div className="wr"><div className="wr-empty">Cadastre um site para ver o relatório semanal.</div></div>
+  if (loadError) return <div className="wr"><div className="wr-empty">Não foi possível carregar o relatório agora. Recarregue a página em alguns minutos.</div></div>
   if (settings === undefined) return <div className="wr"><div className="wr-empty">Carregando…</div></div>
   if (settings === null || (editing && canManage)) {
     return <div className="wr"><GoalPicker first={settings === null} initial={settings?.next_report_kind ?? settings?.report_kind} saving={saving} onSave={save} onCancel={settings ? () => setEditing(false) : undefined} /></div>
