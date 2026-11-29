@@ -4412,7 +4412,7 @@ body { background:var(--background); color:var(--foreground); }
 .z-two{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
 .z-grow{flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:18px}
 .z-side{flex:1 1 280px;min-width:0}
-.z-stack{display:flex;flex-direction:column;gap:18px}
+.z-stack{display:flex;flex-direction:column;gap:18px;max-width:880px}
 .z-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
 .z-fld{display:flex;flex-direction:column;gap:6px}
 .z-fld.full{grid-column:1/-1}
