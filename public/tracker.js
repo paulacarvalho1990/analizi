@@ -258,7 +258,8 @@
         const navEntries = performance.getEntriesByType('navigation')
         if (navEntries && navEntries[0]) {
           const navigation = navEntries[0]
-          const measuredEnd = navigation.loadEventEnd || navigation.domContentLoadedEventEnd || navigation.responseEnd || navigation.duration
+          // Sem loadEventEnd (envio de reserva antes do load), usa o tempo já decorrido como piso.
+          const measuredEnd = navigation.loadEventEnd > 0 ? navigation.loadEventEnd : performance.now()
           if (measuredEnd > 0) return Math.round(measuredEnd - navigation.startTime)
         }
         if (performance.timing && performance.timing.loadEventEnd > 0) {
@@ -694,7 +695,7 @@
       sentScrollForCurrentPage = false
       engagedCarryMs = 0
       lastEventAt = now()
-      send('page_view')
+      send('page_view', {}, { loadTime: null })
       trackPageResult(newPath)
       updateScrollDepth()
       schedulePageLayoutCapture()
