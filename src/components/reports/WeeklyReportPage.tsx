@@ -104,9 +104,21 @@ export function WeeklyReportPage() {
       : { report_kind: settings!.report_kind, next_report_kind: k === settings!.report_kind ? null : k }
     // Depois da primeira escolha, só agenda a troca: report_kind é aplicado pelo cron de segunda.
     const change = first ? row : { next_report_kind: row.next_report_kind }
-    const { data: saved, error: err } = await supabase.from('sites').update(change).eq('id', currentSite.id).select('id')
+    let update = supabase.from('sites').update(change).eq('id', currentSite.id)
+    // Primeira escolha só vale se ninguém da equipe escolheu nesse meio-tempo.
+    if (first) update = update.is('report_kind', null)
+    const { data: saved, error: err } = await update.select('id')
     setSaving(false)
-    if (err || !saved?.length) { setNotice('Não foi possível salvar. Tente de novo.'); return }
+    if (err) { setNotice('Não foi possível salvar. Tente de novo.'); return }
+    if (!saved?.length) {
+      if (!first) { setNotice('Não foi possível salvar. Tente de novo.'); return }
+      const { data: latest } = await supabase.from('sites').select('report_kind, next_report_kind').eq('id', currentSite.id).maybeSingle()
+      const current = latest as { report_kind: ReportKind | null, next_report_kind: ReportKind | null } | null
+      if (!current?.report_kind) { setNotice('Não foi possível salvar. Tente de novo.'); return }
+      setSettings({ report_kind: current.report_kind, next_report_kind: current.next_report_kind })
+      setNotice(`Outra pessoa da equipe já escolheu “${goalTitle(current.report_kind)}”. Use Configurar para mudar.`)
+      return
+    }
     setSettings({ report_kind: row.report_kind, next_report_kind: row.next_report_kind })
     setEditing(false)
     if (!first) setNotice(`Objetivo salvo. O próximo relatório, na segunda-feira, já vai considerar “${goalTitle(k)}”.`)
