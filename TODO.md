@@ -33,6 +33,7 @@ Cards no [GitHub Project ANALIZI](https://github.com/users/paulacarvalho1990/pro
 - [ ] #37 Script de migração dos dados
 - [ ] #39 Backup e restauração do banco
 - [ ] #41 Corte para produção e desligamento do Supabase
+- [ ] #130 Visita orgânica do Facebook aparece como paid-social por causa do fbclid (ajuste, parent #101)
 
 ## Fase 3 — Cobrança (#38)
 - [ ] #48 Escolher o provedor de pagamento
