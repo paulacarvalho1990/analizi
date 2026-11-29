@@ -256,7 +256,7 @@
     try {
       if (window.performance) {
         const navEntries = performance.getEntriesByType('navigation')
-        if (navEntries && navEntries[0] && navEntries[0].duration > 0) {
+        if (navEntries && navEntries[0]) {
           const navigation = navEntries[0]
           const measuredEnd = navigation.loadEventEnd || navigation.domContentLoadedEventEnd || navigation.responseEnd || navigation.duration
           if (measuredEnd > 0) return Math.round(measuredEnd - navigation.startTime)
@@ -312,7 +312,8 @@
   if (document.readyState === 'complete') {
     sendInitialPageView()
   } else {
-    window.addEventListener('load', sendInitialPageView, { once: true })
+    // Espera o fim do evento load para o navegador preencher loadEventEnd.
+    window.addEventListener('load', () => setTimeout(sendInitialPageView, 0), { once: true })
     // Evita perder a visualização em páginas que interrompem o evento load.
     setTimeout(sendInitialPageView, 4000)
   }
