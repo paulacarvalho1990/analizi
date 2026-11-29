@@ -36,6 +36,7 @@ Cards no [GitHub Project ANALIZI](https://github.com/users/paulacarvalho1990/pro
 ## Fase 3 — Cobrança (#38)
 - [ ] #48 Escolher o provedor de pagamento
 - [ ] #49 Checkout por plano (planos #19–#22)
+- [ ] #120 Site extra no Portfólio
 - [ ] #50 Webhook que atualiza a assinatura
 - [ ] #51 Portal do cliente: trocar plano e cancelar
 - [ ] #52 Bloquear acesso quando a assinatura vence
@@ -46,6 +47,8 @@ Cards no [GitHub Project ANALIZI](https://github.com/users/paulacarvalho1990/pro
 - [ ] #45 Deploy do envio semanal e conferir logs do cron
 - [ ] #44 Testar o relatório semanal nos clientes de e-mail
 - [ ] #46 Opção para desligar o e-mail semanal em /relatorios
+- [ ] #118 Relatório semanal em duas versões: resumo (Descoberta) e completo
+- [ ] #119 Primeiro relatório no 6º dia do teste
 - [ ] #47 E-mails de fim de trial e recuperação de assinatura
 - [ ] #56 E-mail de convite de equipe
 
@@ -60,7 +63,8 @@ Cards no [GitHub Project ANALIZI](https://github.com/users/paulacarvalho1990/pro
 - [ ] #17 Painel admin interno
 - [ ] #18 Analytics do próprio funil
 - [ ] UI: #73 · #74 Menu do perfil · #75 Botões sem ação
-- [ ] Negócio: #76 · #77 WhatsApp · #78 Benchmark · #79 Metas e alertas · #80 Agências · #81 Search Console · #83 Indicação
+- [ ] Negócio: #76 · #117 Pergunte à IZI · #79 Metas e alertas · #81 Search Console
+- [ ] Indicação (#109): #110 Cadastro de parceiros · #111 Vínculo do cliente · #112 Comissão por nível · #113 Revenda · #80 Marca própria e link do cliente · #114 Painel do parceiro · #115 Termos do programa · #83 Link do cliente · #116 Rodapé "Feito com Analizi"
 
 ## Lançamento
 - [ ] Todos os cards acima concluídos
