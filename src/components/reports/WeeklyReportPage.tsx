@@ -25,7 +25,7 @@ function GoalPicker({ initial, onSave, onCancel, saving, first }: { initial?: Re
     <div className="wr-setup">
       <span className="wr-izi">IZI INTELLIGENCE</span>
       <h1>{first ? 'Qual é o seu objetivo com o site?' : 'Mudar o objetivo do relatório'}</h1>
-      <p>Toda segunda-feira você recebe um relatório da semana, com dicas criadas com IA para esse objetivo. {first ? 'Dá para mudar depois.' : 'A mudança vale a partir do próximo relatório.'}</p>
+      <p>Toda segunda-feira sai um relatório da semana, com dicas criadas com IA para esse objetivo. O objetivo vale para toda a equipe do site. {first ? 'Dá para mudar depois.' : 'A mudança vale a partir do próximo relatório.'}</p>
       <div className="wr-goals" role="radiogroup" aria-label="Objetivo do relatório">
         {REPORT_GOALS.map(g => (
           <button key={g.kind} type="button" role="radio" aria-checked={choice === g.kind} className={`wr-goal${choice === g.kind ? ' on' : ''}`} onClick={() => setChoice(g.kind)}>
@@ -45,7 +45,8 @@ function GoalPicker({ initial, onSave, onCancel, saving, first }: { initial?: Re
 
 export function WeeklyReportPage() {
   const { currentSite } = useBusiness()
-  const [userId, setUserId] = useState<string | null>(null)
+  const [canManage, setCanManage] = useState(false)
+  const [loadError, setLoadError] = useState(false)
   const [settings, setSettings] = useState<Settings | null | undefined>(undefined)
   const [report, setReport] = useState<Generated | null>(null)
   const [error, setError] = useState('')
@@ -56,12 +57,24 @@ export function WeeklyReportPage() {
   useEffect(() => {
     if (!supabase || !currentSite) return
     let alive = true
+    // Outro site: nada do anterior (objetivo, edição, aviso, permissão) fica na tela.
+    setSettings(undefined); setEditing(false); setNotice(''); setCanManage(false); setLoadError(false)
     void (async () => {
       const { data: { user } } = await supabase!.auth.getUser()
       if (!alive || !user) return
-      setUserId(user.id)
-      const { data } = await supabase!.from('report_settings').select('report_kind, next_report_kind').eq('user_id', user.id).eq('site_id', currentSite.id).maybeSingle()
-      if (alive) setSettings((data as Settings | null) ?? null)
+      // O objetivo é do site; só proprietário e administrador escolhem ou mudam.
+      const [{ data: site, error: siteError }, { data: member, error: memberError }] = await Promise.all([
+        supabase!.from('sites').select('report_kind, next_report_kind').eq('id', currentSite.id).maybeSingle(),
+        supabase!.from('business_members').select('role').eq('business_id', currentSite.business_id).eq('user_id', user.id).maybeSingle()
+      ])
+      if (!alive) return
+      if (siteError || memberError) { setLoadError(true); return }
+      setLoadError(false)
+      const manager = member?.role === 'owner' || member?.role === 'admin'
+      const current = (site as { report_kind: ReportKind | null, next_report_kind: ReportKind | null } | null)
+      setCanManage(manager)
+      // Sem objetivo definido: quem gerencia escolhe; os demais veem a Visão geral.
+      setSettings(current?.report_kind ? { report_kind: current.report_kind, next_report_kind: current.next_report_kind } : manager ? null : { report_kind: 'geral', next_report_kind: null })
     })()
     return () => { alive = false }
   }, [currentSite?.id])
@@ -83,23 +96,38 @@ export function WeeklyReportPage() {
   }, [kind, currentSite?.id])
 
   const save = async (k: ReportKind) => {
-    if (!supabase || !currentSite || !userId) return
+    if (!supabase || !currentSite || !canManage) return
     setSaving(true)
     const first = !settings
     const row = first
-      ? { user_id: userId, site_id: currentSite.id, report_kind: k, next_report_kind: null }
-      : { user_id: userId, site_id: currentSite.id, report_kind: settings!.report_kind, next_report_kind: k === settings!.report_kind ? null : k }
-    const { error: err } = await supabase.from('report_settings').upsert(row, { onConflict: 'user_id,site_id' })
+      ? { report_kind: k, next_report_kind: null }
+      : { report_kind: settings!.report_kind, next_report_kind: k === settings!.report_kind ? null : k }
+    // Depois da primeira escolha, só agenda a troca: report_kind é aplicado pelo cron de segunda.
+    const change = first ? row : { next_report_kind: row.next_report_kind }
+    let update = supabase.from('sites').update(change).eq('id', currentSite.id)
+    // Primeira escolha só vale se ninguém da equipe escolheu nesse meio-tempo.
+    if (first) update = update.is('report_kind', null)
+    const { data: saved, error: err } = await update.select('id')
     setSaving(false)
     if (err) { setNotice('Não foi possível salvar. Tente de novo.'); return }
+    if (!saved?.length) {
+      if (!first) { setNotice('Não foi possível salvar. Tente de novo.'); return }
+      const { data: latest } = await supabase.from('sites').select('report_kind, next_report_kind').eq('id', currentSite.id).maybeSingle()
+      const current = latest as { report_kind: ReportKind | null, next_report_kind: ReportKind | null } | null
+      if (!current?.report_kind) { setNotice('Não foi possível salvar. Tente de novo.'); return }
+      setSettings({ report_kind: current.report_kind, next_report_kind: current.next_report_kind })
+      setNotice(`Outra pessoa da equipe já escolheu “${goalTitle(current.report_kind)}”. Use Configurar para mudar.`)
+      return
+    }
     setSettings({ report_kind: row.report_kind, next_report_kind: row.next_report_kind })
     setEditing(false)
     if (!first) setNotice(`Objetivo salvo. O próximo relatório, na segunda-feira, já vai considerar “${goalTitle(k)}”.`)
   }
 
   if (!currentSite) return <div className="wr"><div className="wr-empty">Cadastre um site para ver o relatório semanal.</div></div>
+  if (loadError) return <div className="wr"><div className="wr-empty">Não foi possível carregar o relatório agora. Recarregue a página em alguns minutos.</div></div>
   if (settings === undefined) return <div className="wr"><div className="wr-empty">Carregando…</div></div>
-  if (settings === null || editing) {
+  if (settings === null || (editing && canManage)) {
     return <div className="wr"><GoalPicker first={settings === null} initial={settings?.next_report_kind ?? settings?.report_kind} saving={saving} onSave={save} onCancel={settings ? () => setEditing(false) : undefined} /></div>
   }
 
@@ -120,7 +148,7 @@ export function WeeklyReportPage() {
           insights={report?.insights}
           normalizeSource={normalizeOriginName}
           loading={!report}
-          actions={<button type="button" className="wr-btn ghost" onClick={() => { setNotice(''); setEditing(true) }}>Configurar</button>}
+          actions={canManage ? <button type="button" className="wr-btn ghost" onClick={() => { setNotice(''); setEditing(true) }}>Configurar</button> : undefined}
         />
       )}
     </div>
