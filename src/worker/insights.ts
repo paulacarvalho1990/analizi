@@ -1,6 +1,5 @@
 import { chatJSON } from '../insights/llm'
 import { buildWeeklyInsights, lastClosedWeek, type AIInsight, type BusinessContext } from '../insights/engine'
-import { analytics } from './analytics'
 import { isoDate, shiftDate } from './dates'
 import { Env } from './env'
 import { json } from './http'
