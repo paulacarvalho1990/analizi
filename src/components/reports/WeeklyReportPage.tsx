@@ -57,6 +57,8 @@ export function WeeklyReportPage() {
   useEffect(() => {
     if (!supabase || !currentSite) return
     let alive = true
+    // Outro site: nada do anterior (objetivo, edição, aviso, permissão) fica na tela.
+    setSettings(undefined); setEditing(false); setNotice(''); setCanManage(false); setLoadError(false)
     void (async () => {
       const { data: { user } } = await supabase!.auth.getUser()
       if (!alive || !user) return
