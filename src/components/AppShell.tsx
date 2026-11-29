@@ -4,6 +4,7 @@ import { BrandLogo } from './BrandLogo'
 import { WorkspaceSelector, NewSiteModal } from './WorkspaceSelector'
 import { APP_VERSION } from '../lib/version'
 import { useBusiness } from '../lib/business-context'
+import { isSettingsTabPath } from '../lib/settingsRoutes'
 
 export type Page = 'dashboard' | 'acquisition' | 'audience' | 'pages' | 'results' | 'heatmap' | 'insights' | 'settings' | 'team' | 'data-sources' | 'ga4-setup' | 'tracker-setup' | 'weekly-report' | 'reports-admin' | 'results-admin' | 'report-geral' | 'report-contatos' | 'report-visitas' | 'report-regiao'
 
@@ -43,16 +44,20 @@ export function AppShell({ page, setPage, children, onLogout, theme, onToggleThe
   const paths: Partial<Record<Page, string>> = { dashboard: '/painel', acquisition: '/aquisicao', audience: '/publico', pages: '/paginas', results: '/resultados', heatmap: '/heatmap', insights: '/insights', settings: '/configuracoes', team: '/configuracoes/negocio', 'data-sources': '/configuracoes/fontes-de-dados', 'tracker-setup': '/configuracoes/rastreador', 'ga4-setup': '/configuracoes/google-analytics', 'weekly-report': '/relatorio-semanal', 'reports-admin': '/admin/relatorios', 'results-admin': '/admin/resultados', 'report-geral': '/relatorios/geral', 'report-contatos': '/relatorios/contatos', 'report-visitas': '/relatorios/visitas', 'report-regiao': '/relatorios/regiao' }
   const { userProfile } = useBusiness()
   const isAdmin = userProfile?.plan === 'admin'
+  // Abas de Configurações têm URL própria (#93): não reescreve o endereço da aba aberta.
+  const keepsSettingsTab = (p: Page) => (p === 'settings' || p === 'team' || p === 'data-sources') && isSettingsTabPath(window.location.pathname)
   const navigate = (next: Page) => {
     const path = paths[next];
-    if (path && window.location.pathname !== path) {
+    if (path && window.location.pathname !== path && !(next === 'settings' && keepsSettingsTab(next))) {
       window.history.pushState({}, '', `${path}${window.location.search}`);
+      // Atalhos antigos (Pessoas, Coleta) abrem a aba certa mesmo com Configurações já aberta.
+      if (next === 'team' || next === 'data-sources') window.dispatchEvent(new PopStateEvent('popstate'));
     }
     setPage(next);
   }
   useEffect(() => {
     const path = paths[page];
-    if (path && window.location.pathname !== path) {
+    if (path && window.location.pathname !== path && !keepsSettingsTab(page)) {
       window.history.pushState({}, '', `${path}${window.location.search}`);
     }
     if (PAGE_TITLES[page]) {
