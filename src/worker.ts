@@ -1530,7 +1530,7 @@ async function generateAIInsights(request: Request, env: Env): Promise<Response>
   })
 }
 
-/** Tipos de relatório escolhidos para cada site (report_settings no Supabase). Sem configuração, gera o geral. */
+/** Objetivo do relatório de cada site (sites.report_kind no Supabase). Sem objetivo, gera o geral. */
 async function reportKindsBySite(env: Env): Promise<Map<string, Set<ReportKind>>> {
   const out = new Map<string, Set<ReportKind>>()
   const key = env.SUPABASE_SERVICE_ROLE_KEY
@@ -1539,11 +1539,11 @@ async function reportKindsBySite(env: Env): Promise<Map<string, Set<ReportKind>>
     const headers = { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' }
     // Mudanças de objetivo feitas durante a semana passam a valer agora, no relatório de segunda.
     await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/promote_next_report_kinds`, { method: 'POST', headers, body: '{}' })
-    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/report_settings?select=report_kind,sites!inner(tracker_site_id)`, { headers })
+    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/sites?select=report_kind,tracker_site_id&report_kind=not.is.null`, { headers })
     if (!res.ok) return out
-    const rows = await res.json() as Array<{ report_kind: string, sites?: { tracker_site_id?: string } }>
+    const rows = await res.json() as Array<{ report_kind: string, tracker_site_id?: string }>
     for (const r of rows) {
-      const id = r.sites?.tracker_site_id
+      const id = r.tracker_site_id
       if (!id || !REPORT_KINDS.includes(r.report_kind as ReportKind)) continue
       if (!out.has(id)) out.set(id, new Set())
       out.get(id)!.add(r.report_kind as ReportKind)
