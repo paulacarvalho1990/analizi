@@ -18,6 +18,7 @@ import * as R from './components/report/kit'
 import { ResultsByType } from './components/report/ResultsByType'
 import { sampleAnalytics } from './components/report/resultsSample'
 import { Help } from './components/report/kit'
+import { SETTINGS_TAB_PATHS, SETTINGS_TAB_TITLES, isSettingsLegacyPath, settingsTabFromPath, type SettingsTab } from './lib/settingsRoutes'
 
 const ITEMS_PER_PAGE = 25
 
@@ -2728,7 +2729,6 @@ function formatSubscriptionStatus(status?: string): { label: string; badgeClass:
   }
 }
 
-type SettingsTab = 'coleta' | 'site' | 'pessoas' | 'plano' | 'avisos'
 interface TrackerStatus { received: boolean; lastEventAt: string | null }
 
 function relativeTime(iso?: string | null) {
@@ -2787,9 +2787,31 @@ function DataSources({ setPage }: { setPage: (page: Page) => void }) {
 
 function Settings({ setPage, initialTab = 'coleta' }: { setPage: (page: Page) => void; initialTab?: SettingsTab }) {
   const { currentBusiness, currentSite, effectivePlan } = useBusiness()
-  const [tab, setTab] = useState<SettingsTab>(initialTab)
+  const [tab, setTab] = useState<SettingsTab>(() => settingsTabFromPath(window.location.pathname) ?? initialTab)
   const [toast, setToast] = useState<string | null>(null)
-  useEffect(() => setTab(initialTab), [initialTab])
+  // Cada aba tem URL própria (#93): voltar/avançar do navegador troca de aba.
+  useEffect(() => {
+    const onPop = () => {
+      const path = window.location.pathname
+      const fromPath = settingsTabFromPath(path)
+      if (!fromPath) return
+      if (isSettingsLegacyPath(path)) window.history.replaceState({}, '', `${SETTINGS_TAB_PATHS[fromPath]}${window.location.search}`)
+      setTab(fromPath)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  // Mantém a URL igual à aba aberta; endereço antigo é trocado sem criar entrada no histórico.
+  // O título vem antes da troca de URL, porque o rastreador lê o título no momento do page_view.
+  useEffect(() => {
+    document.title = `${SETTINGS_TAB_TITLES[tab]} | Configurações | Analizi`
+    const path = window.location.pathname
+    const target = SETTINGS_TAB_PATHS[tab]
+    if (path === target) return
+    const url = `${target}${window.location.search}`
+    if (isSettingsLegacyPath(path) || settingsTabFromPath(path) === tab) window.history.replaceState({}, '', url)
+    else window.history.pushState({}, '', url)
+  }, [tab])
   const tracker = useTrackerStatus(currentSite?.tracker_site_id)
   const siteName = currentSite?.name || currentBusiness?.name || 'Meu site'
   const siteDomain = currentSite?.domain || currentBusiness?.website_url || ''
