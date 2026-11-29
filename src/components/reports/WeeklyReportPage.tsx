@@ -97,7 +97,9 @@ export function WeeklyReportPage() {
     const row = first
       ? { report_kind: k, next_report_kind: null }
       : { report_kind: settings!.report_kind, next_report_kind: k === settings!.report_kind ? null : k }
-    const { data: saved, error: err } = await supabase.from('sites').update(row).eq('id', currentSite.id).select('id')
+    // Depois da primeira escolha, só agenda a troca: report_kind é aplicado pelo cron de segunda.
+    const change = first ? row : { next_report_kind: row.next_report_kind }
+    const { data: saved, error: err } = await supabase.from('sites').update(change).eq('id', currentSite.id).select('id')
     setSaving(false)
     if (err || !saved?.length) { setNotice('Não foi possível salvar. Tente de novo.'); return }
     setSettings({ report_kind: row.report_kind, next_report_kind: row.next_report_kind })
