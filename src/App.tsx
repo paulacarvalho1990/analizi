@@ -18,7 +18,7 @@ import * as R from './components/report/kit'
 import { ResultsByType } from './components/report/ResultsByType'
 import { sampleAnalytics } from './components/report/resultsSample'
 import { Help } from './components/report/kit'
-import { SETTINGS_TAB_PATHS, isSettingsLegacyPath, settingsTabFromPath, type SettingsTab } from './lib/settingsRoutes'
+import { SETTINGS_TAB_PATHS, SETTINGS_TAB_TITLES, isSettingsLegacyPath, settingsTabFromPath, type SettingsTab } from './lib/settingsRoutes'
 
 const ITEMS_PER_PAGE = 25
 
@@ -2802,12 +2802,14 @@ function Settings({ setPage, initialTab = 'coleta' }: { setPage: (page: Page) =>
     return () => window.removeEventListener('popstate', onPop)
   }, [])
   // Mantém a URL igual à aba aberta; endereço antigo é trocado sem criar entrada no histórico.
+  // O título vem antes da troca de URL, porque o rastreador lê o título no momento do page_view.
   useEffect(() => {
+    document.title = `${SETTINGS_TAB_TITLES[tab]} | Configurações | Analizi`
     const path = window.location.pathname
     const target = SETTINGS_TAB_PATHS[tab]
     if (path === target) return
     const url = `${target}${window.location.search}`
-    if (isSettingsLegacyPath(path)) window.history.replaceState({}, '', url)
+    if (isSettingsLegacyPath(path) || settingsTabFromPath(path) === tab) window.history.replaceState({}, '', url)
     else window.history.pushState({}, '', url)
   }, [tab])
   const tracker = useTrackerStatus(currentSite?.tracker_site_id)

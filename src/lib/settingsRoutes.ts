@@ -9,6 +9,14 @@ export const SETTINGS_TAB_PATHS: Record<SettingsTab, string> = {
   avisos: '/configuracoes/emails-e-alertas'
 }
 
+export const SETTINGS_TAB_TITLES: Record<SettingsTab, string> = {
+  coleta: 'Coleta de dados',
+  site: 'Dados do site',
+  pessoas: 'Pessoas com acesso',
+  plano: 'Plano e assinatura',
+  avisos: 'E-mails e alertas'
+}
+
 // Endereços antigos que continuam funcionando e são trocados pelo novo sem criar entrada no histórico.
 export const SETTINGS_LEGACY_PATHS: Record<string, SettingsTab> = {
   '/configuracoes': 'coleta',
